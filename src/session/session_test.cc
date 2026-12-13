@@ -27377,7 +27377,11 @@ TEST_F(SessionTest, CandidateActionFooterUsesCompactConfiguredKeyNames) {
   SessionTestPeer(session).MaybeUpdateCandidateActionFooter(&output);
 
   ASSERT_TRUE(window->has_footer());
+#if defined(__APPLE__)
+  EXPECT_EQ(window->footer().label(), "\xE2\x8C\x83\xE2\x8C\xA6" "で候補非表示");
+#else   // !__APPLE__
   EXPECT_EQ(window->footer().label(), "Ctrl+Delで候補非表示");
+#endif  // __APPLE__
   EXPECT_FALSE(window->footer().logo_visible());
 }
 
@@ -27402,7 +27406,11 @@ TEST_F(SessionTest, CandidateActionFooterUsesConfiguredConversionShortcut) {
   SessionTestPeer(session).MaybeUpdateCandidateActionFooter(&output);
 
   ASSERT_TRUE(window->has_footer());
+#if defined(__APPLE__)
+  EXPECT_EQ(window->footer().label(), "Alt\xE2\x8C\xA6" "で候補非表示");
+#else   // !__APPLE__
   EXPECT_EQ(window->footer().label(), "Alt+Delで候補非表示");
+#endif  // __APPLE__
   EXPECT_FALSE(window->footer().logo_visible());
 }
 

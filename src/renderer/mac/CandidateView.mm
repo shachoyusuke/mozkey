@@ -475,6 +475,7 @@ void DrawVerticalAttributedString(const NSAttributedString *text,
   cornerRadius_ = static_cast<CGFloat>(
       RendererStyleHandler::GetCandidateWindowCornerRadius(
           RendererStyleHandler::RendererStyleType::kCandidate));
+  [self macStyleAdjustments];
   [self updateStyleDependentResources];
 
   // Default line width is specified as 1.0 pt, but the renderer expects
@@ -495,7 +496,18 @@ void DrawVerticalAttributedString(const NSAttributedString *text,
   cornerRadius_ = static_cast<CGFloat>(
       RendererStyleHandler::GetCandidateWindowCornerRadius(style_type));
 
+  [self macStyleAdjustments];
   [self updateStyleDependentResources];
+}
+
+// Personal Mac-style adjustments: shortcut numbers are quieter and thinner
+// than the candidate text, matching modern macOS list metadata.
+- (void)macStyleAdjustments {
+  auto *shortcut = style_.mutable_shortcut_style();
+  if (shortcut->has_font_size()) {
+    shortcut->set_font_size(shortcut->font_size() * 0.78);
+  }
+  shortcut->set_font_weight(300);
 }
 
 - (void)updateStyleDependentResources {
@@ -1378,13 +1390,33 @@ void DrawVerticalAttributedString(const NSAttributedString *text,
   const int candidatesTotal = candidate_window_.size();
   const int endIndex = candidate_window_.candidate(candidate_window_.candidate_size() - 1).index();
 
-  [MacViewUtil::ToNSColor(style_.scrollbar_background_color()) set];
-  [NSBezierPath fillRect:MacViewUtil::ToNSRect(vscrollRect)];
+  // macOS-style overlay bar: narrow, inset and rounded rather than a
+  // full-width Windows-style track.
+  NSRect trackRect = MacViewUtil::ToNSRect(vscrollRect);
+  trackRect = NSInsetRect(trackRect, trackRect.size.width / 3.0, 1.0);
+  if (trackRect.size.width < 2.0 || trackRect.size.height < 4.0) {
+    return;
+  }
+  [[MacViewUtil::ToNSColor(style_.scrollbar_background_color())
+      colorWithAlphaComponent:0.35] setFill];
+  [[NSBezierPath bezierPathWithRoundedRect:trackRect
+                                  xRadius:trackRect.size.width / 2.0
+                                  yRadius:trackRect.size.width / 2.0] fill];
 
   const mozc::Rect indicatorRect =
       tableLayout_.GetVScrollIndicatorRect(beginIndex, endIndex, candidatesTotal);
-  [MacViewUtil::ToNSColor(style_.scrollbar_indicator_color()) set];
-  [NSBezierPath fillRect:MacViewUtil::ToNSRect(indicatorRect)];
+  NSRect knobRect = MacViewUtil::ToNSRect(indicatorRect);
+  knobRect.origin.x = trackRect.origin.x;
+  knobRect.size.width = trackRect.size.width;
+  knobRect = NSInsetRect(knobRect, 0.0, 0.5);
+  if (knobRect.size.height < 2.0) {
+    knobRect.size.height = 2.0;
+  }
+  [[MacViewUtil::ToNSColor(style_.scrollbar_indicator_color())
+      colorWithAlphaComponent:0.75] setFill];
+  [[NSBezierPath bezierPathWithRoundedRect:knobRect
+                                  xRadius:knobRect.size.width / 2.0
+                                  yRadius:knobRect.size.width / 2.0] fill];
 }
 
 - (int)candidateRowAtPoint:(mozc::Point)localPos {

@@ -1926,6 +1926,23 @@ ImeContext::State GetEffectiveStateForTestSendKey(const commands::KeyEvent& key,
 }
 
 std::string AbbreviateCandidateActionKeyToken(absl::string_view token) {
+#if defined(__APPLE__)
+  // Use macOS modifier glyphs in the candidate footer.  The active keymap
+  // still determines the actual key; only the visible label changes.
+  if (token == "Control" || token == "control" || token == "Ctrl" ||
+      token == "ctrl") {
+    return "\xE2\x8C\x83";  // U+2303 Control
+  }
+  if (token == "Delete" || token == "delete") {
+    return "\xE2\x8C\xA6";  // U+2326 Delete (forward delete)
+  }
+  if (token == "Backspace" || token == "backspace") {
+    return "\xE2\x8C\xAB";  // U+232B Backspace
+  }
+  if (token == "Escape" || token == "escape") {
+    return "Esc";
+  }
+#else   // !__APPLE__
   if (token == "Control" || token == "control" || token == "Ctrl" ||
       token == "ctrl") {
     return "Ctrl";
@@ -1939,6 +1956,7 @@ std::string AbbreviateCandidateActionKeyToken(absl::string_view token) {
   if (token == "Escape" || token == "escape") {
     return "Esc";
   }
+#endif  // __APPLE__
   if (token == "Insert" || token == "insert") {
     return "Ins";
   }
@@ -1967,9 +1985,11 @@ std::string FormatCandidateActionKeyLabel(absl::string_view key_name) {
       end = key_name.size();
     }
 
+#if !defined(__APPLE__)
     if (!result.empty()) {
       result.push_back('+');
     }
+#endif  // !__APPLE__
     result.append(
         AbbreviateCandidateActionKeyToken(key_name.substr(begin, end - begin)));
     begin = end + 1;
