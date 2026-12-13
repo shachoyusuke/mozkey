@@ -49,7 +49,7 @@ NSString* Label(ConversionDisplayStatus status,
     }
   }
   switch (status) {
-    case ConversionDisplayStatus::kMozc: return @"Mozc";
+    case ConversionDisplayStatus::kMozc: return @"Mozkey";
     case ConversionDisplayStatus::kZenzPending: return @"Zenz…";
     case ConversionDisplayStatus::kZenz: return @"Zenz";
     case ConversionDisplayStatus::kReading: return @"入力中";

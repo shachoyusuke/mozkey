@@ -414,7 +414,7 @@ ConfigDialog::ConfigDialog()
 #ifdef __APPLE__
   miscDefaultIMEWidget->setVisible(false);
   miscAdministrationWidget->setVisible(false);
-  setWindowTitle(tr("%1 Preferences").arg(GuiUtil::ProductName()));
+  setWindowTitle(tr("%1 環境設定").arg(GuiUtil::ProductName()));
 #endif  // __APPLE__
 
 #if defined(__linux__)
