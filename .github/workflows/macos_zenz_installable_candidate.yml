@@ -35,8 +35,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_EVENT_NAME" = workflow_dispatch
-          test "$GITHUB_REF" = refs/heads/main
-          test "$GITHUB_REPOSITORY" = koyasi777/mozkey
+          test "$GITHUB_REF" = refs/heads/custom/no-require-logout
+          test "$GITHUB_REPOSITORY" = shachoyusuke/mozkey
           test "$(/usr/bin/uname -m)" = arm64
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain --untracked-files=no)"
@@ -247,6 +247,8 @@ jobs:
           retention-days: 14
 
   verify_same_candidate_on_native_intel:
+    # Personal fork: Apple Silicon only, so the native Intel verification job is disabled.
+    if: false
     name: Verify identical installable candidate on native Intel (without installing)
     needs: build_installable_candidate_arm64
     runs-on: macos-15-intel
