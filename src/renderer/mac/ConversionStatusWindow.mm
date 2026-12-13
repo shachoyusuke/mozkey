@@ -97,17 +97,8 @@ NSString* Label(ConversionDisplayStatus status,
   NSRect r = [self bounds];
   NSBezierPath* path = [NSBezierPath bezierPathWithRoundedRect:r
                                               xRadius:radius_ yRadius:radius_];
-  NSGradient* gradient = [[NSGradient alloc]
-      initWithStartingColor:[background_ blendedColorWithFraction:0.11
-                                                       ofColor:NSColor.whiteColor]
-                endingColor:background_];
-  if (radius_ >= r.size.height / 2 &&
-      r.size.width <= r.size.height + 1) {
-    [background_ setFill];
-    [path fill];
-  } else {
-    [gradient drawInBezierPath:path angle:270.0];
-  }
+  [background_ setFill];
+  [path fill];
   if (borderWidth_ > 0) {
     [border_ setStroke];
     [path setLineWidth:borderWidth_];

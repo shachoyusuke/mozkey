@@ -1037,17 +1037,22 @@ void DrawVerticalAttributedString(const NSAttributedString *text,
       MacViewUtil::ToNSRect(verticalLayout_.GetCandidateRect(row));
 
   if (row == focusedRow_) {
-    [MacViewUtil::ToNSColor(style_.focused_background_color()) set];
-    [NSBezierPath fillRect:candidateRect];
-    [MacViewUtil::ToNSColor(style_.focused_border_color()) set];
-    NSRect borderRect = candidateRect;
-    borderRect.origin.x += 0.5;
-    borderRect.origin.y += 0.5;
-    borderRect.size.width -= 1.0;
-    borderRect.size.height -= 1.0;
-    if (borderRect.size.width > 0 && borderRect.size.height > 0) {
-      [NSBezierPath strokeRect:borderRect];
+    // Draw focused background as an inset rounded selection,
+    // matching modern macOS list highlights.
+    NSRect selectionRect = NSInsetRect(candidateRect, 4.0, 2.0);
+    if (selectionRect.size.width <= 0 || selectionRect.size.height <= 0) {
+      selectionRect = candidateRect;
     }
+    const CGFloat selectionRadius =
+        std::min<CGFloat>(6.0, selectionRect.size.height / 2.0);
+    NSBezierPath *selectionPath =
+        [NSBezierPath bezierPathWithRoundedRect:selectionRect
+                                        xRadius:selectionRadius
+                                        yRadius:selectionRadius];
+    [MacViewUtil::ToNSColor(style_.focused_background_color()) set];
+    [selectionPath fill];
+    [MacViewUtil::ToNSColor(style_.focused_border_color()) set];
+    [selectionPath stroke];
   } else {
     auto drawBackground = [&](const mozc::Rect &logical_rect,
                               const mozc::renderer::RendererStyle::TextStyle
@@ -1127,10 +1132,8 @@ void DrawVerticalAttributedString(const NSAttributedString *text,
     footerRect.origin.y += 1;
   }
 
-  const NSGradient *footerBackground = [[NSGradient alloc]
-      initWithStartingColor:MacViewUtil::ToNSColor(style_.footer_top_color())
-                endingColor:MacViewUtil::ToNSColor(style_.footer_bottom_color())];
-  [footerBackground drawInRect:footerRect angle:90.0];
+  [MacViewUtil::ToNSColor(style_.footer_bottom_color()) set];
+  [NSBezierPath fillRect:footerRect];
 
   if (verticalFooterLogoVisible_ && logoImage_) {
     const NSPoint logoPoint = footerRect.origin;
@@ -1221,19 +1224,23 @@ void DrawVerticalAttributedString(const NSAttributedString *text,
 
 - (void)drawRow:(int)row {
   if (row == focusedRow_) {
-    // Draw focused background
+    // Draw focused background as an inset rounded selection,
+    // matching modern macOS list highlights.
     NSRect focusedRect = MacViewUtil::ToNSRect(tableLayout_.GetRowRect(focusedRow_));
+    NSRect selectionRect = NSInsetRect(focusedRect, 4.0, 2.0);
+    if (selectionRect.size.width <= 0 || selectionRect.size.height <= 0) {
+      selectionRect = focusedRect;
+    }
+    const CGFloat selectionRadius =
+        std::min<CGFloat>(6.0, selectionRect.size.height / 2.0);
+    NSBezierPath *selectionPath =
+        [NSBezierPath bezierPathWithRoundedRect:selectionRect
+                                        xRadius:selectionRadius
+                                        yRadius:selectionRadius];
     [MacViewUtil::ToNSColor(style_.focused_background_color()) set];
-    [NSBezierPath fillRect:focusedRect];
+    [selectionPath fill];
     [MacViewUtil::ToNSColor(style_.focused_border_color()) set];
-    // Fix the border position.  Because a line should be drawn at the
-    // middle point of the pixel, origin should be shifted by 0.5 unit
-    // and the size should be shrinked by 1.0 unit.
-    focusedRect.origin.x += 0.5;
-    focusedRect.origin.y += 0.5;
-    focusedRect.size.width -= 1.0;
-    focusedRect.size.height -= 1.0;
-    [NSBezierPath strokeRect:focusedRect];
+    [selectionPath stroke];
   } else {
     // Draw normal background
     const mozc::Rect rowRect = tableLayout_.GetRowRect(row);
@@ -1304,10 +1311,8 @@ void DrawVerticalAttributedString(const NSAttributedString *text,
   }
 
   // Draw Footer background and data if necessary
-  const NSGradient *footerBackground = [[NSGradient alloc]
-      initWithStartingColor:MacViewUtil::ToNSColor(style_.footer_top_color())
-                endingColor:MacViewUtil::ToNSColor(style_.footer_bottom_color())];
-  [footerBackground drawInRect:footerRect angle:90.0];
+  [MacViewUtil::ToNSColor(style_.footer_bottom_color()) set];
+  [NSBezierPath fillRect:footerRect];
 
   // Draw logo
   if (footer.logo_visible() && logoImage_) {
